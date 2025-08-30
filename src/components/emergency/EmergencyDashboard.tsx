@@ -89,10 +89,10 @@ export const EmergencyDashboard = () => {
                     <Shield className="h-8 w-8 text-white" />
                   </div>
                   <div className="text-right">
-                    <h1 className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-slate-800 to-slate-600 dark:from-white dark:to-slate-200 bg-clip-text text-transparent">
+                    <h1 className="text-3xl px-4 md:text-4xl font-bold bg-gradient-to-r from-slate-800 to-slate-600 dark:from-white dark:to-slate-200 bg-clip-text text-transparent">
                       مرکز تماس اضطراری ۱۱۲
                     </h1>
-                    <p className="text-slate-600 dark:text-slate-400 text-base md:text-lg">
+                    <p className="text-slate-600 px-4 dark:text-slate-400 text-base md:text-lg">
                       کنسول اعزام و دریافت تماس
                     </p>
                   </div>
@@ -160,10 +160,10 @@ export const EmergencyDashboard = () => {
                     </div>
                     <div className="text-right">
                       <div className="text-sm text-slate-600 dark:text-slate-400">شناسه اپراتور</div>
-                      <div className="font-bold text-lg">OP-001</div>
+                      <div className="font-bold text-lg px-2">OP-001</div>
                       <Badge className="bg-emerald-100 text-emerald-700 hover:bg-emerald-200">
                         <div className="w-2 h-2 bg-emerald-500 rounded-full mr-1 animate-pulse"></div>
-                        شیف روز - فعال
+                        <span className="px-2">شیفت روز - فعال</span>
                       </Badge>
                     </div>
                   </div>
@@ -192,7 +192,7 @@ export const EmergencyDashboard = () => {
 
           {/* Status Bar */}
           <div className="absolute -bottom-4 left-1/2 transform -translate-x-1/2">
-            <div className="bg-gradient-to-r from-emerald-500 to-emerald-600 text-white px-6 py-2 rounded-full shadow-lg flex items-center space-x-2 animate-pulse">
+            <div className="bg-gradient-to-r from-emerald-500 to-emerald-600 text-white px-6 py-2 rounded-full shadow-lg flex items-center space-x-2 animate-gentle-pulse">
               <Zap className="h-4 w-4" />
               <span className="text-sm font-medium">سیستم آماده دریافت تماس</span>
             </div>
@@ -202,7 +202,7 @@ export const EmergencyDashboard = () => {
         {/* Main Dashboard Grid - RTL order: Softphone (right), Form (center), Side (left) */}
         <div className="grid grid-cols-1 lg:grid-cols-3 xl:grid-cols-4 gap-6 lg:gap-8" dir="rtl">
           {/* Softphone Panel - Right on desktop */}
-          <div className="xl:col-span-1 order-1 lg:order-1">
+          <div className="xl:col-span-1 order-1 lg:order-1 sticky top-6 self-start">
             <SoftphonePanel
               isCallActive={isCallActive}
               onAnswerCall={handleAnswerCall}

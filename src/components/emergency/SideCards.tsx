@@ -2,6 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { 
   History, 
   MapPin, 
@@ -18,8 +19,13 @@ import {
   Flame,
   Car,
   Users,
-  Eye
+  Eye,
+  CheckCircle,
+  XCircle,
+  Info,
+  Share
 } from "lucide-react";
+import { useState } from "react";
 
 interface CallHistoryItem {
   id: string;
@@ -37,6 +43,10 @@ interface ProtocolItem {
   category: string;
   priority: 'high' | 'medium' | 'low';
   icon: 'medical' | 'fire' | 'police' | 'traffic';
+  description: string;
+  steps: string[];
+  notes: string[];
+  contactInfo: string[];
 }
 
 const mockCallHistory: CallHistoryItem[] = [
@@ -79,13 +89,115 @@ const mockCallHistory: CallHistoryItem[] = [
 ];
 
 const mockProtocols: ProtocolItem[] = [
-  { id: '1', title: 'پروتکل ایست قلبی', category: 'پزشکی', priority: 'high', icon: 'medical' },
-  { id: '2', title: 'واکنش آتش‌سوزی ساختمان', category: 'آتش‌نشانی', priority: 'high', icon: 'fire' },
-  { id: '3', title: 'راهنمای تصادف رانندگی', category: 'ترافیک', priority: 'medium', icon: 'traffic' },
-  { id: '4', title: 'پروتکل خشونت خانگی', category: 'پلیس', priority: 'high', icon: 'police' },
+  { 
+    id: '1', 
+    title: 'پروتکل ایست قلبی', 
+    category: 'پزشکی', 
+    priority: 'high', 
+    icon: 'medical',
+    description: 'پروتکل استاندارد احیای قلبی ریوی (CPR) برای افراد بالغ، کودکان و نوزادان',
+    steps: [
+      'بررسی هوشیاری و تنفس مصدوم',
+      'درخواست کمک فوری (112)',
+      'شروع ماساژ قلبی با 30 فشار قفسه سینه',
+      '2 تنفس مصنوعی',
+      'ادامه چرخه 30:2 تا رسیدن تیم پزشکی',
+      'استفاده از دستگاه شوک (در صورت وجود)'
+    ],
+    notes: [
+      'ماساژ قلبی باید با سرعت 100-120 بار در دقیقه انجام شود',
+      'عمق فشار برای بزرگسالان 5-6 سانتی‌متر باشد',
+      'در صورت خستگی، با فرد دیگری تعویض کنید'
+    ],
+    contactInfo: [
+      'اورژانس: 115',
+      'مرکز مدیریت حوادث: 112',
+      'پزشک متخصص: 021-XXXXXXXX'
+    ]
+  },
+  { 
+    id: '2', 
+    title: 'واکنش آتش‌سوزی ساختمان', 
+    category: 'آتش‌نشانی', 
+    priority: 'high', 
+    icon: 'fire',
+    description: 'پروتکل امنیت و تخلیه در صورت آتش‌سوزی در ساختمان‌ها',
+    steps: [
+      'آتش‌سوزی را به 125 اطلاع دهید',
+      'آلارم آتش‌سوزی را فعال کنید',
+      'ساختمان را از طریق مسیرهای خروج اضطراری تخلیه کنید',
+      'از آسانسور استفاده نکنید',
+      'به سمت خروجی‌های مشخص شده حرکت کنید',
+      'در نقطه تجمع تعیین شده منتظر بمانید'
+    ],
+    notes: [
+      'همیشه مسیرهای خروج اضطراری را شناسایی کنید',
+      'در صورت دود، نزدیک زمین حرکت کنید',
+      'در را ببندید تا آتش گسترش نیابد'
+    ],
+    contactInfo: [
+      'آتش‌نشانی: 125',
+      'اورژانس: 115',
+      'مرکز مدیریت بحران: 112'
+    ]
+  },
+  { 
+    id: '3', 
+    title: 'راهنمای تصادف رانندگی', 
+    category: 'ترافیک', 
+    priority: 'medium', 
+    icon: 'traffic',
+    description: 'پروتکل کمک‌های اولیه و مدیریت صحنه تصادف رانندگی',
+    steps: [
+      'خودرو را در فاصله امن متوقف کنید',
+      'چراغ‌های خطر را روشن کنید',
+      'مثلث احتیاط را در فاصله مناسب قرار دهید',
+      'وضعیت مصدومان را بررسی کنید',
+      'در صورت نیاز، کمک‌های اولیه ارائه دهید',
+      'اطلاعات تصادف را ثبت کنید'
+    ],
+    notes: [
+      'هرگز مصدوم را از خودرو خارج نکنید مگر در شرایط اضطراری',
+      'از حرکت دادن سر و گردن مصدوم خودداری کنید',
+      'اطلاعات کامل از صحنه تهیه کنید'
+    ],
+    contactInfo: [
+      'پلیس راهنمایی: 110',
+      'اورژانس: 115',
+      'بیمه: 09628'
+    ]
+  },
+  { 
+    id: '4', 
+    title: 'پروتکل خشونت خانگی', 
+    category: 'پلیس', 
+    priority: 'high', 
+    icon: 'police',
+    description: 'پروتکل امنیت و گزارش‌دهی در موارد خشونت خانگی',
+    steps: [
+      'در صورت خطر فوری، فوراً با 110 تماس بگیرید',
+      'خود و سایر اعضا را از صحنه دور کنید',
+      'مدارک و شواهد را حفظ کنید',
+      'به مراکز حمایتی مراجعه کنید',
+      'گزارش رسمی به پلیس ارائه دهید',
+      'از خدمات مشاوره استفاده کنید'
+    ],
+    notes: [
+      'اطلاعات تماس مراکز حمایتی را همیشه در دسترس داشته باشید',
+      'از صحبت با فرد خشونت‌گر در تنهایی خودداری کنید',
+      'برنامه امنیت شخصی تهیه کنید'
+    ],
+    contactInfo: [
+      'پلیس: 110',
+      'مرکز مشاوره خانواده: 021-XXXXXXXX',
+      'خط مشاوره اضطراری: 1480'
+    ]
+  },
 ];
 
 export const SideCards = () => {
+  const [selectedProtocol, setSelectedProtocol] = useState<ProtocolItem | null>(null);
+
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'completed': return 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-400 dark:border-emerald-800/50';
@@ -278,39 +390,146 @@ export const SideCards = () => {
           <ScrollArea className="h-80">
             <div className="space-y-3">
               {mockProtocols.map((protocol) => (
-                <div key={protocol.id} className="group p-4 rounded-xl bg-gradient-to-r from-slate-50 to-slate-100 dark:from-slate-700/50 dark:to-slate-600/50 border border-slate-200/50 dark:border-slate-600/50 hover:shadow-lg transition-all duration-300 cursor-pointer">
-                  <div className="flex items-start justify-between mb-3">
-                    <div className="flex items-center gap-3">
-                      <div className={`p-2 rounded-lg text-white ${getPriorityColor(protocol.priority)}`}>
-                        {getProtocolIcon(protocol.icon)}
-                      </div>
-                      <div>
-                        <div className="font-semibold text-slate-800 dark:text-white text-sm">
-                          {protocol.title}
+                <Dialog key={protocol.id}>
+                  <DialogTrigger asChild>
+                    <div className="group p-4 rounded-xl bg-gradient-to-r from-slate-50 to-slate-100 dark:from-slate-700/50 dark:to-slate-600/50 border border-slate-200/50 dark:border-slate-600/50 hover:shadow-lg transition-all duration-300 cursor-pointer">
+                      <div className="flex items-start justify-between mb-3">
+                        <div className="flex items-center gap-3">
+                          <div className={`p-2 rounded-lg text-white ${getPriorityColor(protocol.priority)}`}>
+                            {getProtocolIcon(protocol.icon)}
+                          </div>
+                          <div>
+                            <div className="font-semibold text-slate-800 dark:text-white text-sm">
+                              {protocol.title}
+                            </div>
+                            <div className="text-xs text-slate-500 dark:text-slate-400">
+                              {protocol.category}
+                            </div>
+                          </div>
                         </div>
+                        <Badge 
+                          className={`${getPriorityColor(protocol.priority)} text-white text-xs font-medium border-0`}
+                        >
+                          {protocol.priority === 'high' ? 'بحرانی' : 
+                           protocol.priority === 'medium' ? 'متوسط' : 'عادی'}
+                        </Badge>
+                      </div>
+                      
+                      <div className="flex items-center justify-between">
                         <div className="text-xs text-slate-500 dark:text-slate-400">
-                          {protocol.category}
+                          آخرین بروزرسانی: امروز
                         </div>
+                        <Button size="sm" variant="ghost" className="h-6 text-xs opacity-0 group-hover:opacity-100 transition-opacity">
+                          <FileText className="h-3 w-3 mr-1" />
+                          مشاهده
+                        </Button>
                       </div>
                     </div>
-                    <Badge 
-                      className={`${getPriorityColor(protocol.priority)} text-white text-xs font-medium border-0`}
-                    >
-                      {protocol.priority === 'high' ? 'بحرانی' : 
-                       protocol.priority === 'medium' ? 'متوسط' : 'عادی'}
-                    </Badge>
-                  </div>
+                  </DialogTrigger>
                   
-                  <div className="flex items-center justify-between">
-                    <div className="text-xs text-slate-500 dark:text-slate-400">
-                      آخرین بروزرسانی: امروز
+                  <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto" dir="rtl">
+                    <DialogHeader>
+                      <DialogTitle className="flex items-center gap-3 text-xl">
+                        <div className={`p-3 rounded-lg text-white ${getPriorityColor(protocol.priority)}`}>
+                          {getProtocolIcon(protocol.icon)}
+                        </div>
+                        <div>
+                          <div>{protocol.title}</div>
+                          <div className="text-sm font-normal text-slate-500 dark:text-slate-400">
+                            {protocol.category} - {protocol.priority === 'high' ? 'اولویت بحرانی' : 
+                             protocol.priority === 'medium' ? 'اولویت متوسط' : 'اولویت عادی'}
+                          </div>
+                        </div>
+                      </DialogTitle>
+                    </DialogHeader>
+                    
+                    <div className="space-y-6">
+                      {/* Description */}
+                      <div className="space-y-2">
+                        <h3 className="font-semibold text-lg text-slate-800 dark:text-white flex items-center gap-2">
+                          <Info className="h-5 w-5 text-blue-500" />
+                          توضیحات
+                        </h3>
+                        <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                          {protocol.description}
+                        </p>
+                      </div>
+
+                      {/* Steps */}
+                      <div className="space-y-3">
+                        <h3 className="font-semibold text-lg text-slate-800 dark:text-white flex items-center gap-2">
+                          <CheckCircle className="h-5 w-5 text-emerald-500" />
+                          مراحل اجرا
+                        </h3>
+                        <div className="space-y-2">
+                          {protocol.steps.map((step, index) => (
+                            <div key={index} className="flex items-start gap-3 p-3 bg-emerald-50 dark:bg-emerald-900/20 rounded-lg border-r-4 border-emerald-500">
+                              <div className="bg-emerald-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold flex-shrink-0">
+                                {index + 1}
+                              </div>
+                              <p className="text-slate-700 dark:text-slate-200 text-sm leading-relaxed">
+                                {step}
+                              </p>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Notes */}
+                      <div className="space-y-3">
+                        <h3 className="font-semibold text-lg text-slate-800 dark:text-white flex items-center gap-2">
+                          <AlertTriangle className="h-5 w-5 text-amber-500" />
+                          نکات مهم
+                        </h3>
+                        <div className="space-y-2">
+                          {protocol.notes.map((note, index) => (
+                            <div key={index} className="flex items-start gap-3 p-3 bg-amber-50 dark:bg-amber-900/20 rounded-lg border-r-4 border-amber-500">
+                              <div className="bg-amber-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold flex-shrink-0">
+                                !
+                              </div>
+                              <p className="text-slate-700 dark:text-slate-200 text-sm leading-relaxed">
+                                {note}
+                              </p>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Contact Information */}
+                      <div className="space-y-3">
+                        <h3 className="font-semibold text-lg text-slate-800 dark:text-white flex items-center gap-2">
+                          <Phone className="h-5 w-5 text-blue-500" />
+                          اطلاعات تماس
+                        </h3>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          {protocol.contactInfo.map((contact, index) => (
+                            <div key={index} className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-700">
+                              <p className="text-slate-700 dark:text-slate-200 text-sm font-mono text-center">
+                                {contact}
+                              </p>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Action Buttons */}
+                      <div className="flex gap-3 pt-4 border-t border-slate-200 dark:border-slate-700">
+                        <Button className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white">
+                          <CheckCircle className="h-4 w-4 mr-2" />
+                          تایید اجرا
+                        </Button>
+                        <Button variant="outline" className="flex-1">
+                          <FileText className="h-4 w-4 mr-2" />
+                          دانلود PDF
+                        </Button>
+                        <Button variant="outline" className="flex-1">
+                          <Share className="h-4 w-4 mr-2" />
+                          اشتراک‌گذاری
+                        </Button>
+                      </div>
                     </div>
-                    <Button size="sm" variant="ghost" className="h-6 text-xs opacity-0 group-hover:opacity-100 transition-opacity">
-                      <FileText className="h-3 w-3 mr-1" />
-                      مشاهده
-                    </Button>
-                  </div>
-                </div>
+                  </DialogContent>
+                </Dialog>
               ))}
             </div>
           </ScrollArea>

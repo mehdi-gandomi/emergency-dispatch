@@ -42,7 +42,7 @@ export const SoftphonePanel = ({
   const [callQuality, setCallQuality] = useState<'excellent' | 'good' | 'poor'>('excellent');
   const [callerNumber, setCallerNumber] = useState('+98 912 345 6789');
   const [volume, setVolume] = useState(75);
-  const [isTransferOpen, setIsTransferOpen] = useState(false);
+  const [isTransferOpen, setIsTransferOpen] = useState(true);
   const [transferNumber, setTransferNumber] = useState("");
   const audioCtxRef = useRef<AudioContext | null>(null);
 
@@ -192,8 +192,8 @@ export const SoftphonePanel = ({
               <Phone className="h-5 w-5 text-white" />
             </div>
             <div>
-              <span className="text-lg font-bold">خط اضطراری ۱۱۲</span>
-              <div className="text-sm text-slate-500 dark:text-slate-400">
+              <span className="text-lg font-bold mx-2">خط اضطراری ۱۱۲</span>
+              <div className="text-sm text-slate-500 mx-2 dark:text-slate-400">
                 خط مستقیم اورژانس
               </div>
             </div>
@@ -367,7 +367,7 @@ export const SoftphonePanel = ({
                       className="bg-transparent outline-none w-full text-2xl font-mono text-slate-900 dark:text-white text-right"
                       value={transferNumber}
                       onChange={(e) => setTransferNumber(e.target.value.replace(/[^0-9*#+]/g, '').slice(0, 20))}
-                      placeholder="Enter number"
+                      placeholder=""
                     />
                     <button type="button" onClick={backspace} className="p-2 rounded-lg hover:bg-slate-500/10 transition">
                       <ChevronLeft className="h-5 w-5" />

@@ -87,7 +87,7 @@ const mockIncidents: IncidentItem[] = [
     assignedUnits: ['AMB-1'],
     description: 'درد قفسه سینه، انتقال به بیمارستان',
     reporter: 'خود فرد',
-    estimatedResponse: 'تکمیل شده'
+    estimatedResponse: 'پایان عملیات'
   }
 ];
 
@@ -231,7 +231,7 @@ export const DispatcherSection = () => {
                   {getDispatchedIncidents().length}
                 </div>
                 <div className="text-sm text-yellow-600/80 dark:text-yellow-300/80">
-                  در حال اعزام
+                  در حال عملیات
                 </div>
               </div>
               <div className="bg-yellow-500 p-3 rounded-xl">
@@ -247,7 +247,7 @@ export const DispatcherSection = () => {
                   {getClosedIncidents().length}
                 </div>
                 <div className="text-sm text-emerald-600/80 dark:text-emerald-300/80">
-                  تکمیل شده
+پایان عملیات
                 </div>
               </div>
               <div className="bg-emerald-500 p-3 rounded-xl">
