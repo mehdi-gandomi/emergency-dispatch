@@ -16,7 +16,13 @@ import {
   VolumeX,
   Headphones,
   Radio,
-  ChevronLeft
+  ChevronLeft,
+  Sun,
+  Moon,
+  Bell,
+  BellOff,
+  AlertTriangle,
+  CheckCircle
 } from "lucide-react";
 
 interface SoftphonePanelProps {
@@ -26,6 +32,8 @@ interface SoftphonePanelProps {
   onHoldCall: () => void;
   onMuteCall: () => void;
   onTransferCall: () => void;
+  isDarkMode?: boolean;
+  onToggleDarkMode?: () => void;
 }
 
 export const SoftphonePanel = ({
@@ -34,7 +42,9 @@ export const SoftphonePanel = ({
   onEndCall,
   onHoldCall,
   onMuteCall,
-  onTransferCall
+  onTransferCall,
+  isDarkMode = false,
+  onToggleDarkMode
 }: SoftphonePanelProps) => {
   const [callDuration, setCallDuration] = useState(0);
   const [isOnHold, setIsOnHold] = useState(false);
@@ -44,22 +54,105 @@ export const SoftphonePanel = ({
   const [volume, setVolume] = useState(75);
   const [isTransferOpen, setIsTransferOpen] = useState(true);
   const [transferNumber, setTransferNumber] = useState("");
+  const [showDurationAlert, setShowDurationAlert] = useState(false);
+  const [isDndActive, setIsDndActive] = useState(false);
+  const [isDndLoading, setIsDndLoading] = useState(false);
   const audioCtxRef = useRef<AudioContext | null>(null);
+  const alarmAudioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
     let interval: NodeJS.Timeout;
     if (isCallActive && !isOnHold) {
       interval = setInterval(() => {
-        setCallDuration(prev => prev + 1);
+        setCallDuration(prev => {
+          const newDuration = prev + 1;
+          // Alert when call duration reaches 2 minutes (120 seconds)
+          if (newDuration === 120 && !showDurationAlert) {
+            setShowDurationAlert(true);
+            playAlarmSound();
+          }
+          return newDuration;
+        });
       }, 1000);
     }
     return () => clearInterval(interval);
-  }, [isCallActive, isOnHold]);
+  }, [isCallActive, isOnHold, showDurationAlert]);
+
+  // Initialize alarm audio
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      alarmAudioRef.current = new Audio();
+      // Create a simple alarm sound using Web Audio API
+      const createAlarmSound = () => {
+        const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
+        const oscillator = ctx.createOscillator();
+        const gainNode = ctx.createGain();
+        
+        oscillator.connect(gainNode);
+        gainNode.connect(ctx.destination);
+        
+        oscillator.frequency.setValueAtTime(800, ctx.currentTime);
+        oscillator.frequency.setValueAtTime(600, ctx.currentTime + 0.1);
+        oscillator.frequency.setValueAtTime(800, ctx.currentTime + 0.2);
+        
+        gainNode.gain.setValueAtTime(0.3, ctx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.5);
+        
+        oscillator.start(ctx.currentTime);
+        oscillator.stop(ctx.currentTime + 0.5);
+      };
+      
+      alarmAudioRef.current.onplay = createAlarmSound;
+    }
+  }, []);
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  const playAlarmSound = () => {
+    if (alarmAudioRef.current) {
+      alarmAudioRef.current.play().catch(() => {
+        // Fallback: create alarm sound directly
+        const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
+        const oscillator = ctx.createOscillator();
+        const gainNode = ctx.createGain();
+        
+        oscillator.connect(gainNode);
+        gainNode.connect(ctx.destination);
+        
+        oscillator.frequency.setValueAtTime(800, ctx.currentTime);
+        oscillator.frequency.setValueAtTime(600, ctx.currentTime + 0.1);
+        oscillator.frequency.setValueAtTime(800, ctx.currentTime + 0.2);
+        
+        gainNode.gain.setValueAtTime(0.3, ctx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.5);
+        
+        oscillator.start(ctx.currentTime);
+        oscillator.stop(ctx.currentTime + 0.5);
+      });
+    }
+  };
+
+  const handleExtendCall = () => {
+    setShowDurationAlert(false);
+  };
+
+  const handleDndToggle = async () => {
+    setIsDndLoading(true);
+    try {
+      // Mock AJAX request
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      setIsDndActive(!isDndActive);
+      // Here you would typically send the DND status to your server
+      console.log(`DND ${!isDndActive ? 'activated' : 'deactivated'}`);
+    } catch (error) {
+      console.error('Failed to toggle DND:', error);
+    } finally {
+      setIsDndLoading(false);
+    }
   };
 
   const handleHold = () => {
@@ -199,8 +292,45 @@ export const SoftphonePanel = ({
             </div>
           </div>
           
-          {/* Signal Quality Indicator */}
+          {/* Controls and Indicators */}
           <div className="flex items-center gap-3">
+            {/* Dark Mode Toggle */}
+            {onToggleDarkMode && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={onToggleDarkMode}
+                className="p-2 h-8 w-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700"
+              >
+                {isDarkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              </Button>
+            )}
+
+            {/* DND Button */}
+            <Button
+              variant={isDndActive ? "default" : "outline"}
+              size="sm"
+              onClick={handleDndToggle}
+              disabled={isDndLoading}
+              className={`h-8 px-3 rounded-lg transition-all duration-300 ${
+                isDndActive 
+                  ? 'bg-red-500 hover:bg-red-600 text-white' 
+                  : 'bg-white/50 hover:bg-white/80 dark:bg-slate-700/50 dark:hover:bg-slate-600/80'
+              }`}
+            >
+              {isDndLoading ? (
+                <div className="h-3 w-3 border-2 border-current border-t-transparent rounded-full animate-spin" />
+              ) : isDndActive ? (
+                <BellOff className="h-3 w-3" />
+              ) : (
+                <Bell className="h-3 w-3" />
+              )}
+              <span className="mr-1 text-xs">
+                {isDndActive ? 'DND' : 'DND'}
+              </span>
+            </Button>
+
+            {/* Signal Quality Indicator */}
             <div className="flex items-center gap-1">
               {getQualityBars()}
             </div>
@@ -230,6 +360,32 @@ export const SoftphonePanel = ({
                 <PhoneCall className="h-3 w-3 mr-1" />
                 شماره تماس گیرنده
               </Badge>
+            </div>
+          )}
+
+          {/* Duration Alert */}
+          {showDurationAlert && (
+            <div className="bg-gradient-to-r from-orange-50 to-red-50 dark:from-orange-900/30 dark:to-red-900/30 rounded-2xl p-6 border-2 border-orange-200 dark:border-orange-800 animate-pulse">
+              <div className="flex items-center justify-center gap-3 mb-4">
+                <div className="bg-orange-500 p-3 rounded-full animate-bounce">
+                  <AlertTriangle className="h-6 w-6 text-white" />
+                </div>
+                <div>
+                  <div className="text-lg font-bold text-orange-800 dark:text-orange-200">
+                    هشدار زمان تماس
+                  </div>
+                  <div className="text-sm text-orange-600 dark:text-orange-300">
+                    تماس بیش از ۲ دقیقه طول کشیده است
+                  </div>
+                </div>
+              </div>
+              <Button
+                onClick={handleExtendCall}
+                className="w-full h-12 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white shadow-lg rounded-xl transition-all duration-300"
+              >
+                <CheckCircle className="h-5 w-5 mr-2" />
+                تایید ادامه تماس
+              </Button>
             </div>
           )}
 
